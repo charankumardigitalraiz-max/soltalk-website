@@ -89,19 +89,31 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onScrollToSectio
 
   return (
     <main id="main-content" className="bg-[#1f1229] text-[#fff8eb]">
-      {/* Full-Screen Hero Video — exact velvet-plum match */}
+      {/* Full-Screen Hero Video — dedicated portrait video on mobile, widescreen on desktop */}
       <section
         aria-label="SolTalk animated hero showcase"
         className="relative h-[100dvh] w-full overflow-hidden bg-[#1f1229]"
       >
+        {/* Mobile portrait hero video */}
         <video
-          src="/gemini_generated_video_11e2b427.mp4"
+          src="/gemini_generated_video_15821844.mp4"
           autoPlay
           muted
           loop
           playsInline
           preload="auto"
-          className="h-full w-full object-cover object-center"
+          className="h-full w-full object-cover object-center md:hidden"
+        />
+
+        {/* Desktop widescreen hero video */}
+        <video
+          src="/gemini_generated_video_af0d2d61.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          className="hidden h-full w-full object-cover object-center md:block"
         />
 
         <div className="pointer-events-none absolute inset-x-0 bottom-5 z-10 flex justify-center">
