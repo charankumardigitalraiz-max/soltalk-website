@@ -413,9 +413,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onScrollToSectio
                   <em className="not-italic text-[#ff8cb1]">Or laugh out loud.</em>
                 </h2>
               </div>
-              <p className="max-w-[360px] text-sm leading-relaxed text-[#dcd1e6]">
+              {/* <p className="max-w-[360px] text-sm leading-relaxed text-[#dcd1e6]">
                 Every friend has a favorite way to connect—from quick late-night texts to spontaneous voice catch-ups.
-              </p>
+              </p> */}
             </div>
 
             <div className="grid items-center gap-10 md:grid-cols-2 lg:gap-14">
