@@ -111,7 +111,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onScrollToSectio
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
-    video.load();
 
     const tryPlay = () => {
       const promise = video.play();
@@ -129,8 +128,23 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onScrollToSectio
       video.addEventListener('canplay', tryPlay, { once: true });
     }
 
+    // Pause hero video when scrolled out of view so below-the-fold GIFs stay smooth
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!video) return;
+        if (entry.isIntersecting) {
+          tryPlay();
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(video);
+
     return () => {
       video.removeEventListener('canplay', tryPlay);
+      observer.disconnect();
     };
   }, [heroVideoSrc]);
 
@@ -151,11 +165,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onScrollToSectio
           playsInline
           preload="auto"
           disablePictureInPicture
-          onLoadedData={() => {
+          onCanPlay={() => {
             setVideoReady(true);
             heroVideoRef.current?.play().catch(() => {});
           }}
-          className={`h-full w-full object-cover object-center transition-opacity duration-500 ${
+          className={`h-full w-full transform-gpu object-cover object-center transition-opacity duration-300 [backface-visibility:hidden] ${
             videoReady ? 'opacity-100' : 'opacity-0'
           }`}
         />
@@ -243,6 +257,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onScrollToSectio
                   <img
                     src={selectedMode.image}
                     alt={selectedMode.alt}
+                    loading="lazy"
+                    decoding="async"
                     className="aspect-[16/9] w-full object-cover object-center mix-blend-lighten brightness-105 contrast-105 [mask-image:radial-gradient(ellipse_76%_78%_at_50%_52%,black_52%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_76%_78%_at_50%_52%,black_52%,transparent_100%)]"
                   />
                   <figcaption className="mt-2 flex items-center justify-center gap-4 text-[9px] font-extrabold uppercase tracking-[0.14em] text-[#fff8eb]/80">
@@ -329,6 +345,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onScrollToSectio
                 <img
                   src="/images/Gemini_Generated_Gif_c7ad77bf2a9435cc.gif"
                   alt="Smiling friend with headphones giving a peace sign on a SolTalk video call"
+                  loading="lazy"
+                  decoding="async"
                   className="aspect-[16/10] w-full object-cover object-center mix-blend-lighten brightness-105 contrast-105 [mask-image:radial-gradient(ellipse_74%_78%_at_50%_52%,black_52%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_74%_78%_at_50%_52%,black_52%,transparent_100%)]"
                 />
                 <figcaption className="mt-1 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#f0d473]">
@@ -341,6 +359,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onScrollToSectio
                 <img
                   src="/images/Gemini_Generated_Gif_be51ab71b85ea70c.gif"
                   alt="Smiling girl waving during a glowing SolTalk video call"
+                  loading="lazy"
+                  decoding="async"
                   className="aspect-[16/10] w-full object-cover object-center mix-blend-lighten brightness-105 contrast-105 [mask-image:radial-gradient(ellipse_74%_78%_at_50%_52%,black_52%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_74%_78%_at_50%_52%,black_52%,transparent_100%)]"
                 />
                 <figcaption className="mt-1 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#f0d473]">
@@ -467,6 +487,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onScrollToSectio
                 <img
                   src="/images/Gemini_Generated_Gif_43006451c9d9e48f.gif"
                   alt="Smiling friend sending warm emoji messages on SolTalk"
+                  loading="lazy"
+                  decoding="async"
                   className="aspect-[16/9] w-full object-cover object-center mix-blend-lighten brightness-105 contrast-105 [mask-image:radial-gradient(ellipse_76%_78%_at_50%_52%,black_52%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_76%_78%_at_50%_52%,black_52%,transparent_100%)]"
                 />
                 <div className="mt-3 flex items-baseline gap-4 px-2">
@@ -486,6 +508,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onScrollToSectio
                 <img
                   src="/images/Gemini_Generated_Gif_24d2983c0b774b27.gif"
                   alt="Smiling woman laughing on a crystal-clear SolTalk audio call"
+                  loading="lazy"
+                  decoding="async"
                   className="aspect-[16/9] w-full object-cover object-center mix-blend-lighten brightness-105 contrast-105 [mask-image:radial-gradient(ellipse_76%_78%_at_50%_52%,black_52%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_76%_78%_at_50%_52%,black_52%,transparent_100%)]"
                 />
                 <div className="mt-3 flex items-baseline gap-4 px-2">
