@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -85,35 +85,79 @@ const FAQS = [
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onScrollToSection }) => {
   const [activeMode, setActiveMode] = useState<Mode>('message');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true
+  );
+  const [videoReady, setVideoReady] = useState<boolean>(false);
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const selectedMode = MODES.find((m) => m.id === activeMode) ?? MODES[0];
+
+  const heroVideoSrc = isDesktop
+    ? '/gemini_generated_video_af0d2d61.mp4'
+    : '/gemini_generated_video_15821844.mp4';
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const handleChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
+
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+    setVideoReady(false);
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.load();
+
+    const tryPlay = () => {
+      const promise = video.play();
+      if (promise !== undefined) {
+        promise.catch(() => {
+          // Ignore autoplay restriction errors; user interaction will start playback
+        });
+      }
+    };
+
+    if (video.readyState >= 2) {
+      setVideoReady(true);
+      tryPlay();
+    } else {
+      video.addEventListener('canplay', tryPlay, { once: true });
+    }
+
+    return () => {
+      video.removeEventListener('canplay', tryPlay);
+    };
+  }, [heroVideoSrc]);
 
   return (
     <main id="main-content" className="bg-[#1f1229] text-[#fff8eb]">
-      {/* Full-Screen Hero Video — dedicated portrait video on mobile, widescreen on desktop */}
+      {/* Full-Screen Hero Video — mounts only the active video to prevent Chrome first-load lag */}
       <section
         aria-label="SolTalk animated hero showcase"
-        className="relative h-[100dvh] w-full overflow-hidden bg-[#1f1229]"
+        className="relative h-[100dvh] w-full overflow-hidden bg-[radial-gradient(ellipse_75%_55%_at_50%_20%,rgba(123,51,255,0.22),transparent_65%),radial-gradient(ellipse_65%_50%_at_50%_85%,rgba(255,23,92,0.16),transparent_65%),#1f1229]"
       >
-        {/* Mobile portrait hero video */}
         <video
-          src="/gemini_generated_video_15821844.mp4"
+          key={heroVideoSrc}
+          ref={heroVideoRef}
+          src={heroVideoSrc}
           autoPlay
           muted
           loop
           playsInline
           preload="auto"
-          className="h-full w-full object-cover object-center md:hidden"
-        />
-
-        {/* Desktop widescreen hero video */}
-        <video
-          src="/gemini_generated_video_af0d2d61.mp4"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          className="hidden h-full w-full object-cover object-center md:block"
+          disablePictureInPicture
+          onLoadedData={() => {
+            setVideoReady(true);
+            heroVideoRef.current?.play().catch(() => {});
+          }}
+          className={`h-full w-full object-cover object-center transition-opacity duration-500 ${
+            videoReady ? 'opacity-100' : 'opacity-0'
+          }`}
         />
 
         <div className="pointer-events-none absolute inset-x-0 bottom-5 z-10 flex justify-center">
